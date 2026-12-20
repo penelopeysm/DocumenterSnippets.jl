@@ -1,7 +1,3 @@
-module CompleteFile
-
-function hello()
+function complete_file_hello()
     println("Hello, World!")
-end
-
 end

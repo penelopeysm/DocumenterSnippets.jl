@@ -77,10 +77,8 @@ const MARKER_REGEX = r"\bsnippet:\s+(begin|end)\s+(\S+)"
 # snippet, or after the snippet.
 @enum SnippetState Before Inside After
 
-# `snippet_name === nothing` means we want the entire file, so just filter out the markers
-function select_lines(file_lines, _path, ::Nothing, _loc)
-    return filter(line -> !occursin(MARKER_REGEX, line), file_lines)
-end
+# `snippet_name === nothing` means we want the entire file
+select_lines(file_lines, _path, ::Nothing, _loc) = file_lines
 function select_lines(file_lines, path, snippet_name::AbstractString, loc)
     selected = String[]
     state = Before
