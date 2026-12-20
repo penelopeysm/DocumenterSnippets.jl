@@ -10,6 +10,14 @@ This is useful for e.g. showing the implementation of a function, or including a
 
 **For full details please see [the docs](https://pysm.dev/DocumenterSnippets.jl).**
 
+### `docs/src/make.jl`
+
+```julia
+using DocumenterSnippets
+
+# rest of your make.jl file
+```
+
 ### `src/foo.jl`
 
 ```julia
