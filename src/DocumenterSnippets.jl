@@ -158,16 +158,14 @@ function Selectors.runner(::Type{SnippetBlocks}, node::MarkdownAST.Node, page, d
     end
     snippet_name = length(args) == 2 ? args[2] : nothing
 
-    # Paths starting with `{name}/` are relative to that folder, as set in `Snippets`; others
-    # are relative to the Markdown file. (An absolute path stays absolute, because `joinpath`
-    # ignores everything before an absolute part.)
+    # Resolve named roots.
     m = match(r"^\{(\w+)\}/(.*)$", args[1])
     if m !== nothing
         folders = Documenter.getplugin(doc, Snippets).folders
         name = Symbol(m[1])
         if !haskey(folders, name)
             available = join(("`{$n}`" for n in sort!(collect(keys(folders)))), ", ")
-            error("@snippet at $loc: no folder `{$name}`; available: $available (add more with `Snippets($name = ...)`)")
+            error("@snippet at $loc: no named directory called `{$name}`")
         end
         folder = normpath(joinpath(doc.user.root, folders[name]))
         path = normpath(joinpath(folder, m[2]))
