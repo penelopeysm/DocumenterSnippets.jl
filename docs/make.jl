@@ -8,3 +8,5 @@ makedocs(
     plugins = [Snippets(; examples="../examples")]
 )
 # snippet: end makedocs
+
+deploydocs(; repo="github.com/penelopeysm/DocumenterSnippets.jl")
