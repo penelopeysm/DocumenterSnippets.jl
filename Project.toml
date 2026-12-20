@@ -1,0 +1,10 @@
+name = "DocumenterSnippets"
+uuid = "92982d01-8ba0-425d-b4b6-acb09b2ca0b0"
+version = "0.1.0"
+authors = ["Penelope Yong <penelopeysm@gmail.com>"]
+
+[deps]
+Documenter = "e30172f5-a6a5-5a46-863b-614d45cd2de4"
+
+[compat]
+Documenter = "1.20.0"
