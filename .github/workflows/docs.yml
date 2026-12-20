@@ -33,4 +33,4 @@ jobs:
         working-directory: docs
         run: julia --color=yes --project=. -e 'include("make.jl")'
         env:
-          GITHUB_TOKEN: ${{ github.token }}
+          DOCUMENTER_KEY: ${{ secrets.DOCUMENTER_KEY }}
