@@ -3,6 +3,69 @@ module DocumenterSnippets
 using Documenter: Documenter, Selectors
 using MarkdownAST: MarkdownAST
 
+export Snippets
+
+"""
+    Snippets(; root = "..", folders...)
+
+Allows you to specify settings for `@snippet` blocks, by passing `plugins = [Snippets(...)]`
+to `Documenter.makedocs`.
+
+Keyword arguments allow you to specify *named directories* that `@snippet` paths can start
+from. A named directory called `foo` allows you to write snippets like
+
+````
+```@snippet
+{foo}/bar.jl
+```
+````
+
+where the `{foo}` prefix is replaced with the path you specified for `foo`. This helps
+reduce duplication of common paths and also makes it easier to reorganise files if
+necessary.
+
+Let's demonstrate this with an example project structure:
+
+```
+MyPackage.jl           <-- {root}
+├── docs
+│   ├── make.jl
+│   ├── Project.toml
+│   └── src
+│       └── index.md
+├── examples
+│   └── demo.jl
+├── Project.toml
+└── src
+    └── MyPackage.jl
+```
+
+By default, DocumenterSnippet always provides a `root` folder, which is the folder above the
+docs folder. (This default is chosen to work with most Julia packages' layout.) You can
+change this if you want to, e.g. if your project has a different structure.
+
+On top of this, you may want to specify additional named directories. To do so, you can pass
+extra keyword arguments to `Snippets`. For example, if you want to be able to refer to files
+in the `examples` folder, you can do this:
+
+```julia
+makedocs(;
+    # other args...
+    plugins = [Snippets(examples = "../examples")]
+)
+```
+
+Here, a relative path is always resolved with respect to Documenter's own root. For the vast
+majority of users, this means the `docs` folder, or the one that contains `make.jl`. Thus,
+`../examples` points to the `examples` folder in the project root.
+"""
+struct Snippets <: Documenter.Plugin
+    folders::Dict{Symbol, String}
+end
+function Snippets(; root = "..", folders...)
+    return Snippets(Dict{Symbol, String}(:root => root, (name => folder for (name, folder) in folders)...))
+end
+
 abstract type SnippetBlocks <: Documenter.Expanders.NestedExpanderPipeline end
 
 Selectors.order(::Type{SnippetBlocks}) = 4.68 # number is arbitrary; it doesn't matter.
@@ -91,14 +154,32 @@ function Selectors.runner(::Type{SnippetBlocks}, node::MarkdownAST.Node, page, d
     lang isa String || error("@snippet at $loc: `lang` must be a string, like `lang = \"bash\"`")
     args = split(strip(node.element.code))
     if !(1 <= length(args) <= 2)
-        error("@snippet at $loc: expected `{path}` or `{path} {name}`, got `$(strip(node.element.code))`")
+        error("@snippet at $loc: expected a path, optionally followed by a snippet name, got `$(strip(node.element.code))`")
     end
-    path = normpath(joinpath(dirname(page.source), args[1]))
     snippet_name = length(args) == 2 ? args[2] : nothing
+
+    # Paths starting with `{name}/` are relative to that folder, as set in `Snippets`; others
+    # are relative to the Markdown file. (An absolute path stays absolute, because `joinpath`
+    # ignores everything before an absolute part.)
+    m = match(r"^\{(\w+)\}/(.*)$", args[1])
+    if m !== nothing
+        folders = Documenter.getplugin(doc, Snippets).folders
+        name = Symbol(m[1])
+        if !haskey(folders, name)
+            available = join(("`{$n}`" for n in sort!(collect(keys(folders)))), ", ")
+            error("@snippet at $loc: no folder `{$name}`; available: $available (add more with `Snippets($name = ...)`)")
+        end
+        folder = normpath(joinpath(doc.user.root, folders[name]))
+        path = normpath(joinpath(folder, m[2]))
+        hint = "`{$name}` is $folder"
+    else
+        path = normpath(joinpath(doc.user.root, dirname(page.source), args[1]))
+        hint = "paths are relative to the Markdown file, unless they start with a `{name}/`"
+    end
 
     # Process the lines.
     if !isfile(path)
-        error("@snippet at $loc: `$(args[1])` is not a file (looked for $(abspath(path)) -- paths are relative to the Markdown file)")
+        error("@snippet at $loc: `$(args[1])` is not a file (looked for $path; $hint)")
     end
     lines = dedent(select_lines(readlines(path), path, snippet_name, loc))
     node.element = MarkdownAST.CodeBlock(lang, join(lines, "\n"))
