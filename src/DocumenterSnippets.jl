@@ -71,7 +71,7 @@ abstract type SnippetBlocks <: Documenter.Expanders.NestedExpanderPipeline end
 Selectors.order(::Type{SnippetBlocks}) = 4.68 # number is arbitrary; it doesn't matter.
 Selectors.matcher(::Type{SnippetBlocks}, node, _page, _doc) = Documenter.iscodelang(node, "@snippet")
 
-const MARKER_REGEX = r"\bSNIPPET_(BEGIN|END)\s+(\S+)"
+const MARKER_REGEX = r"\bsnippet:\s+(begin|end)\s+(\S+)"
 
 # We use a simple state machine to track whether we're before the snippet, inside the
 # snippet, or after the snippet.
@@ -90,27 +90,27 @@ function select_lines(file_lines, path, snippet_name::AbstractString, loc)
         if m === nothing
             state == Inside && push!(selected, line)
         elseif m[2] == snippet_name
-            if m[1] == "BEGIN"
+            if m[1] == "begin"
                 if state == Before
                     state = Inside
                 else
-                    error("@snippet at $loc: `SNIPPET_BEGIN $snippet_name` appears more than once in $path")
+                    error("@snippet at $loc: `snippet: begin $snippet_name` appears more than once in $path")
                 end
             else
                 if state == Inside
                     state = After
                 elseif state == Before
-                    error("@snippet at $loc: `SNIPPET_END $snippet_name` comes before `SNIPPET_BEGIN $snippet_name` in $path")
+                    error("@snippet at $loc: `snippet: end $snippet_name` comes before `snippet: begin $snippet_name` in $path")
                 elseif state == After
-                    error("@snippet at $loc: `SNIPPET_END $snippet_name` appears more than once in $path")
+                    error("@snippet at $loc: `snippet: end $snippet_name` appears more than once in $path")
                 end
             end
         end
     end
     if state == Before
-        error("@snippet at $loc: no `SNIPPET_BEGIN $snippet_name` marker in $path")
+        error("@snippet at $loc: no `snippet: begin $snippet_name` marker in $path")
     elseif state == Inside
-        error("@snippet at $loc: no `SNIPPET_END $snippet_name` marker in $path")
+        error("@snippet at $loc: no `snippet: end $snippet_name` marker in $path")
     end
     return selected
 end
