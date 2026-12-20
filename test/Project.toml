@@ -1,0 +1,12 @@
+[deps]
+Documenter = "e30172f5-a6a5-5a46-863b-614d45cd2de4"
+DocumenterSnippets = "92982d01-8ba0-425d-b4b6-acb09b2ca0b0"
+Test = "8dfed614-e22c-5e08-85e1-65c5234f0b40"
+
+[sources]
+DocumenterSnippets = {path = ".."}
+
+[compat]
+Documenter = "1"
+Test = "1"
+julia = "1.10"
