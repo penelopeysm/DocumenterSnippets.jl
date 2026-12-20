@@ -6,4 +6,4 @@ DocumenterSnippets = "92982d01-8ba0-425d-b4b6-acb09b2ca0b0"
 DocumenterSnippets = {path = ".."}
 
 [compat]
-Documenter = "1.20.0"
+Documenter = "1"
