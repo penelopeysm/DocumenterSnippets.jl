@@ -1,6 +1,6 @@
 # DocumenterSnippets.jl
 
-[![Stable docs](https://img.shields.io/badge/docs-stable-blue.svg)](https://pysm.dev/DocumenterSnippets.jl) <a href="https://pysm.dev/DocumenterSnippets.jl">
+[![dev docs](https://img.shields.io/badge/docs-dev-blue.svg)](https://pysm.dev/DocumenterSnippets.jl) <a href="https://pysm.dev/DocumenterSnippets.jl">
 
 DocumenterSnippets allows you to include code snippets from other files in your repository in your documentation.
 
