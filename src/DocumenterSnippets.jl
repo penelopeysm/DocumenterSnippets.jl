@@ -68,7 +68,9 @@ end
 
 abstract type SnippetBlocks <: Documenter.Expanders.NestedExpanderPipeline end
 
-Selectors.order(::Type{SnippetBlocks}) = 4.68 # number is arbitrary; it doesn't matter.
+# number is kind of arbitrary, but should come before CodeBlocks which uses 6.5. I'm not
+# sure what other ordering constraints there are but this works so I'm not fussed
+Selectors.order(::Type{SnippetBlocks}) = 4.68
 Selectors.matcher(::Type{SnippetBlocks}, node, _page, _doc) = Documenter.iscodelang(node, "@snippet")
 
 const MARKER_REGEX = r"\bsnippet:\s+(begin|end)\s+(\S+)"

@@ -13,6 +13,8 @@ file_name [snippet_name]
 ```
 ````
 
+(DocumenterSnippets also Just Works with [DocumenterCodeBlocks.jl](https://github.com/fredrikekre/DocumenterCodeBlocks.jl).)
+
 ## Language
 
 You can control the language in order to get syntax highlighting.
