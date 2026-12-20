@@ -164,7 +164,6 @@ function Selectors.runner(::Type{SnippetBlocks}, node::MarkdownAST.Node, page, d
         folders = Documenter.getplugin(doc, Snippets).folders
         name = Symbol(m[1])
         if !haskey(folders, name)
-            available = join(("`{$n}`" for n in sort!(collect(keys(folders)))), ", ")
             error("@snippet at $loc: no named directory called `{$name}`")
         end
         folder = normpath(joinpath(doc.user.root, folders[name]))
